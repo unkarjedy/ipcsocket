@@ -61,7 +61,10 @@ jobs:
       - name: Build and test (Windows)
         if: ${{ runner.os == 'Windows' }}
         shell: bash
-        run: sbt "buildNativeArtifacts; test"
+        # Fill uninitialized C variables with garbage, so that using one fails the tests every time.
+        # This DLL is only tested; the archived one comes from the Linux job.
+        run: |
+          sbt 'set buildWin32X86_64 / nativeCompileOptions += "-ftrivial-auto-var-init=pattern"' "buildNativeArtifacts; test"
       - name: Archive native artifacts (Linux)
         if: ${{ runner.os == 'Linux' && matrix.jobtype == '1' }}
         uses: actions/upload-artifact@v7

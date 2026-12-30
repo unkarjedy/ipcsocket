@@ -73,44 +73,42 @@ public class SocketTest extends BaseSocketSetup {
         });
   }
 
-  /* Uncomment when it works on Windows with useJNI true
-    @Test
-    public void shortReadWrite() throws IOException, InterruptedException {
-      withSocket(
-          sock -> {
-            System.out.println("SocketTest#shortReadWrite(" + Boolean.toString(useJNI()) + ")");
+  @Test(timeout = 30000)
+  public void shortReadWrite() throws IOException, InterruptedException {
+    withSocket(
+        sock -> {
+          System.out.println("SocketTest#shortReadWrite(" + Boolean.toString(useJNI()) + ")");
 
-            ServerSocket serverSocket = newServerSocket(sock);
+          ServerSocket serverSocket = newServerSocket(sock);
 
-            CompletableFuture<Boolean> server =
-                CompletableFuture.supplyAsync(
-                    () -> {
-                      try {
-                        EchoServer echo = new EchoServer(serverSocket);
-                        echo.run();
-                      } catch (IOException e) {
-                      }
-                      return true;
-                    });
-            Thread.sleep(100);
+          CompletableFuture<Boolean> server =
+              CompletableFuture.supplyAsync(
+                  () -> {
+                    try {
+                      EchoServer echo = new EchoServer(serverSocket);
+                      echo.run();
+                    } catch (IOException e) {
+                    }
+                    return true;
+                  });
+          Thread.sleep(100);
 
-            Socket client = newClientSocket(sock.toString());
-            OutputStream out = client.getOutputStream();
-            InputStream in = client.getInputStream();
-            String printed = "hellofoo\n";
-            byte[] printedBytes = printed.getBytes();
-            out.write(printedBytes, 0, 4);
-            out.write(printedBytes, 4, 5);
-            out.flush();
-            byte[] buf = new byte[16];
-            assertEquals("Did not read 4 bytes", in.read(buf, 0, 4), 4);
-            assertEquals("Did not read 5 bytes", in.read(buf, 4, 6), 5);
-            String line = new String(buf, 0, printed.length());
-            client.close();
-            server.cancel(true);
-            serverSocket.close();
-            assertEquals("echo did not return the content", line, printed);
-          });
-    }
-  */
+          Socket client = newClientSocket(sock.toString());
+          OutputStream out = client.getOutputStream();
+          InputStream in = client.getInputStream();
+          String printed = "hellofoo\n";
+          byte[] printedBytes = printed.getBytes();
+          out.write(printedBytes, 0, 4);
+          out.write(printedBytes, 4, 5);
+          out.flush();
+          byte[] buf = new byte[16];
+          assertEquals("Did not read 4 bytes", in.read(buf, 0, 4), 4);
+          assertEquals("Did not read 5 bytes", in.read(buf, 4, 6), 5);
+          String line = new String(buf, 0, printed.length());
+          client.close();
+          server.cancel(true);
+          serverSocket.close();
+          assertEquals("echo did not return the content", line, printed);
+        });
+  }
 }

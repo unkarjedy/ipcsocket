@@ -184,7 +184,7 @@ Java_org_scalasbt_ipcsocket_JNIWin32NamedPipeLibraryProvider_writeNative(
     JNIEnv *env, UNUSED jobject object, jlong waitable, jlong hHandle,
     jbyteArray buffer, jint offset, jint length) {
   HANDLE handle = (HANDLE)hHandle;
-  OVERLAPPED olap;
+  OVERLAPPED olap = {0};
   olap.hEvent = (HANDLE)waitable;
 
   jbyte *bytes = (*env)->GetByteArrayElements(env, buffer, 0);
